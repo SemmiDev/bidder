@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    container_name: bidding_app_go
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    networks:
+      - bidding-net
+
+  mongo:
+    image: mongo:7.0
+    container_name: bidding_db
+    restart: unless-stopped
+    command: [ "mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/etc/mongo-keyfile" ]
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-keyfile:/etc/mongo-keyfile:ro
+    networks:
+      - bidding-net
+
+networks:
+  bidding-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
+    driver: local
